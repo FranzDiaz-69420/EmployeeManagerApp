@@ -96,13 +96,16 @@ public class EquipmentController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         var equipment = await _context.Equipment.FindAsync(id);
-        if (equipment is not null)
-        {
-            _context.Equipment.Remove(equipment);
-            await _context.SaveChangesAsync();
-            TempData["Success"] = "Equipment deleted.";
-        }
+        if (equipment is null)
+            return NotFound();
+
+        _context.Equipment.Remove(equipment);
+        await _context.SaveChangesAsync();
+        TempData["Success"] = "Equipment deleted.";
 
         return RedirectToAction(nameof(Index));
     }
